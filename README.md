@@ -52,6 +52,8 @@ Every tool can export to an A4 PDF.
 | Build and run | Maven, Docker |
 | Fonts | Fraunces and Instrument Sans, from Google Fonts |
 
+Earlier versions used a Node.js Puppeteer service for pages that need a browser. It was removed because the current sources don't need it.
+
 ## Architecture
 
 ```mermaid
