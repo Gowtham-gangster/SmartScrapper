@@ -4,22 +4,6 @@ One search desk for the web, news, research papers and product prices. Search, s
 
 Built with Java, Spring Boot and Thymeleaf.
 
-## Contents
-
-- [About](#about)
-- [What it does](#what-it-does)
-- [Tech stack](#tech-stack)
-- [Architecture](#architecture)
-- [Your data stays in your browser](#your-data-stays-in-your-browser)
-- [Run it locally](#run-it-locally)
-- [Settings](#settings)
-- [Deploy](#deploy)
-- [Project layout](#project-layout)
-- [Good to know](#good-to-know)
-- [Contributing](#contributing)
-- [Feedback](#feedback)
-- [Author](#author)
-
 ## About
 
 Looking something up often means jumping between a search engine, news sites, a paper index and several shops, then losing track of what you found. SmartScraper puts those four searches behind one menu. You can keep the results worth keeping and take them away as a PDF.
