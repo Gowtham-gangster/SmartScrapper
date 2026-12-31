@@ -4,6 +4,28 @@ One search desk for the web, news, research papers and product prices. Search, s
 
 Built with Java, Spring Boot and Thymeleaf.
 
+## Contents
+
+- [About](#about)
+- [What it does](#what-it-does)
+- [Tech stack](#tech-stack)
+- [Architecture](#architecture)
+- [Your data stays in your browser](#your-data-stays-in-your-browser)
+- [Run it locally](#run-it-locally)
+- [Settings](#settings)
+- [Deploy](#deploy)
+- [Project layout](#project-layout)
+- [Good to know](#good-to-know)
+- [Contributing](#contributing)
+- [Feedback](#feedback)
+- [Author](#author)
+
+## About
+
+Looking something up often means jumping between a search engine, news sites, a paper index and several shops, then losing track of what you found. SmartScraper puts those four searches behind one menu. You can keep the results worth keeping and take them away as a PDF.
+
+It collects public pages, feeds and open APIs at the moment you search. It does not build or store an index of its own. Before reading a result page for a preview, it checks the site's `robots.txt`.
+
 ## What it does
 
 | Tool | What you get | Where results come from |
@@ -16,6 +38,71 @@ Built with Java, Spring Boot and Thymeleaf.
 Product results can also include pages from larger marketplaces such as Amazon and Flipkart. These are found through web search only; the app does not contact those sites for them.
 
 Every tool can export to an A4 PDF.
+
+## Tech stack
+
+| Area | Used |
+|---|---|
+| Language | Java 17 |
+| Framework | Spring Boot 3.2 (Spring Web, Actuator) |
+| Pages | Thymeleaf, plain CSS and JavaScript, no front-end framework |
+| Fetching and parsing | Jsoup |
+| PDF | OpenPDF |
+| Storage | The browser's local storage; no database |
+| Build and run | Maven, Docker |
+| Fonts | Fraunces and Instrument Sans, from Google Fonts |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Browser
+        UI[Pages and scripts]
+        LS[(Local storage)]
+        UI <--> LS
+    end
+
+    subgraph Server[Spring Boot app]
+        PC[PageController]
+        SV[Search services]
+        PV[Link previews]
+        PDF[PDF builder]
+        PC --> SV
+        PC --> PV
+        PC --> PDF
+        PDF --> PV
+    end
+
+    subgraph Outside[Outside sources]
+        WEB[Search engines, feeds and APIs]
+        SHOP[Stores]
+        PAGES[Result pages]
+    end
+
+    UI -->|search, preview, export| PC
+    SV --> WEB
+    SV --> SHOP
+    PV --> PAGES
+```
+
+**How a search works**
+
+1. The browser asks for a results page, such as `/search?q=solar`.
+2. `PageController` calls the service for that tool, which reads its sources and merges the results.
+3. The server renders the page and keeps the results in memory for about ten minutes.
+4. The browser then requests longer text and pictures for the results.
+5. Save and History write to local storage. Export asks the server to build the PDF.
+
+The server has no database and no user sessions, so any copy of it can answer any request.
+
+**Main routes**
+
+| Route | Purpose |
+|---|---|
+| `/` and `/dashboard` | Landing page and home |
+| `/search`, `/news/results`, `/research/results`, `/ecommerce/results` | Results, with `?q=` |
+| `/saved`, `/history`, `/exports` | Pages filled from local storage |
+| `POST /export/web`, `/export/research`, `/export/pdf` | Build a PDF |
 
 ## Your data stays in your browser
 
@@ -97,3 +184,22 @@ If Java stops with this error, point it at another temporary folder before runni
 ```powershell
 $env:JAVA_TOOL_OPTIONS="-Djdk.net.unixdomain.tmpdir=C:/Users/Public"
 ```
+
+## Contributing
+
+Contributions are welcome.
+
+1. Fork the repository.
+2. Create a branch: `git checkout -b feature/short-name`.
+3. Make your change and check it with `mvn clean package`.
+4. Commit, push and open a pull request that says what changed and why.
+
+When adding a search source, respect its terms and `robots.txt`, and do not work around blocks or CAPTCHAs.
+
+## Feedback
+
+Found a bug or have an idea? [Open an issue](https://github.com/Gowtham-gangster/SmartScrapper/issues). For a bug, say what you searched for, what you expected and what happened.
+
+## Author
+
+Built by [Gowtham](https://github.com/Gowtham-gangster).
