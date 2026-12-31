@@ -57,3 +57,6 @@ data/
 exports/
 
 _backup/
+
+node-puppeteer-service/
+package-lock.json
