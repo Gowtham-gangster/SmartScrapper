@@ -1,122 +1,99 @@
-# SmartScrapper
+# SmartScraper
 
-A smart web scraping solution built with Node.js and Puppeteer.
+One search desk for the web, news, research papers and product prices. Search, save what matters and download it as a PDF. No account and no database.
 
-## 📋 Table of Contents
+Built with Java, Spring Boot and Thymeleaf.
 
-- [Features](#features)
-- [Prerequisites](#prerequisites)
-- [Installation](#installation)
-- [Quick Start](#quick-start)
-- [Usage](#usage)
-- [Project Structure](#project-structure)
-- [Configuration](#configuration)
-- [Contributing](#contributing)
-- [License](#license)
+## What it does
 
-## ✨ Features
+| Tool | What you get | Where results come from |
+|---|---|---|
+| **Web** | Merged results, suggestions, page previews and a topic summary | DuckDuckGo, Wikipedia, Bing News, Marginalia, Hacker News |
+| **News** | Newest articles first, with source and date | RSS feeds: Bing News, BBC, The Hindu, Times of India, NDTV, TechCrunch |
+| **Research** | Year filters, "cited by" lists, APA, MLA and BibTeX citations, CSV export | OpenAlex, with Crossref as a fallback |
+| **Products** | List or grid view, with price, store, brand and rating filters | Snapdeal, Poorvika, MD Computers, Prime ABGB, boAt, Headphone Zone |
 
-- **Automated Web Scraping**: Scrape data from websites with ease using Puppeteer
-- **Headless Browser Support**: Efficient headless browser automation
-- **Node.js Service**: RESTful API for scraping operations
-- **Data Processing**: Extract and process data efficiently
-- **Error Handling**: Robust error handling and logging
+Product results can also include pages from larger marketplaces such as Amazon and Flipkart. These are found through web search only; the app does not contact those sites for them.
 
-## 📦 Prerequisites
+Every tool can export to an A4 PDF.
 
-Before you begin, ensure you have the following installed:
-- Node.js (v14.0.0 or higher)
-- npm (v6.0.0 or higher)
-- Chrome or Chromium browser (or rely on Puppeteer's bundled version)
+## Your data stays in your browser
 
-## 🚀 Installation
+The landing page has one button that opens the dashboard under a random name. Your name, search history, saved items and list of exports are kept in the browser's local storage. The server stores none of it.
 
-1. Clone the repository:
+- Clearing browser data, or using another device, starts fresh.
+- Opening a search from History runs it again, so results may differ.
+- Downloading an old export builds the file again.
+
+## Run it locally
+
+You need Java 17 or newer and Maven.
+
 ```bash
 git clone https://github.com/Gowtham-gangster/SmartScrapper.git
 cd SmartScrapper
+mvn clean package
+java -jar target/SmartScraper-1.0.0.jar
 ```
 
-2. Install dependencies:
-```bash
-npm install
-```
+Then open http://localhost:7504.
 
-3. Set up configuration files (if needed):
-```bash
-cp .env.example .env
-```
-
-## 🎯 Quick Start
+### With Docker
 
 ```bash
-# Start the service
-npm start
-
-# For development with auto-reload
-npm run dev
+docker compose up --build
 ```
 
-## 📖 Usage
+## Settings
 
-### Basic Example
+All are optional environment variables.
 
-```javascript
-const SmartScrapper = require('./path-to-scrapper');
+| Variable | Default | Purpose |
+|---|---|---|
+| `PORT` | `7504` | Port the app listens on (the Docker image sets `8080`) |
+| `OPENALEX_API_KEY` | none | Your own OpenAlex key, for a higher research search allowance |
 
-const scraper = new SmartScrapper();
-const data = await scraper.scrape('https://example.com');
-console.log(data);
+A health check is available at `/actuator/health`.
+
+## Deploy
+
+The repository includes `Dockerfile.vercel` for Vercel's container support, which is in beta.
+
+1. Import the repository in Vercel.
+2. Check that the preset is **Container** and the root directory is `./`.
+3. Add the environment variable `PORT` = `8080`.
+4. Deploy.
+
+The `Dockerfile` can be used on other hosts that run containers.
+
+## Project layout
+
+```
+src/main/java/com/smartscraper/
+  web/         pages, searches and PDF export
+  service/     one class per search source or job
+  dto/ entity/ result objects
+  exception/   error pages
+src/main/resources/
+  templates/   Thymeleaf pages
+  static/      styles, scripts and the icon
 ```
 
-### API Endpoints
+In the browser, `static/js/store.js` handles everything that is saved.
 
-- `POST /api/scrape` - Scrape a website
-- `GET /api/status` - Check service status
+## Good to know
 
-## 📁 Project Structure
+- Search sources can limit or block requests, especially from hosting providers. A source that does not answer is skipped.
+- A full web search PDF reads every result page, so it can take a minute or more.
+- Very large PDFs may exceed a host's response size limit.
+- There are no accounts, so anyone who can open a deployed copy can search with it.
+- Prices change. Check the store page before buying.
+- Some sources have their own terms. Marginalia's public API, for example, is for non-commercial use.
 
+### Windows: "Unable to establish loopback connection"
+
+If Java stops with this error, point it at another temporary folder before running:
+
+```powershell
+$env:JAVA_TOOL_OPTIONS="-Djdk.net.unixdomain.tmpdir=C:/Users/Public"
 ```
-SmartScrapper/
-├── src/
-│   ├── index.js
-│   ├── scraper.js
-│   └── utils/
-├── node-puppeteer-service/
-├── tests/
-├── .env.example
-├── package.json
-└── README.md
-```
-
-## ⚙️ Configuration
-
-Create a `.env` file in the root directory:
-
-```env
-PORT=3000
-NODE_ENV=development
-DEBUG=true
-```
-
-## 🤝 Contributing
-
-Contributions are welcome! Please follow these steps:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## 📧 Contact
-
-For questions or support, please open an issue on GitHub or contact the maintainer.
-
----
-
-**Note**: This is a template README. Please update it with your specific project details, features, and usage examples.
