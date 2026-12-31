@@ -1,95 +1,52 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Research - SmartScraper</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-</head>
+<head th:replace="~{fragments/layout :: head('Research')}"></head>
 <body>
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="/dashboard">SmartScraper</a>
-            <div class="d-flex align-items-center">
-                <span class="text-white me-3">
-                    <i class="bi bi-person-circle"></i> <span th:text="${username}">User</span>
-                </span>
-                <a href="/dashboard" class="btn btn-outline-light btn-sm">
-                    <i class="bi bi-house"></i> Dashboard
-                </a>
-            </div>
-        </div>
-    </nav>
+<div class="shell">
+    <nav th:replace="~{fragments/layout :: nav('research')}"></nav>
+    <main class="page">
+        <div class="column wide">
+            <div th:replace="~{fragments/layout :: messages}"></div>
 
-    <div class="container mt-5">
-        <!-- Page Header -->
-        <div class="row mb-4">
-            <div class="col-md-12">
-                <h2><i class="bi bi-search text-primary"></i> Research Module</h2>
-                <p class="text-muted">Enter a research topic to gather comprehensive information from multiple sources</p>
-            </div>
-        </div>
-
-        <!-- Success/Error Messages -->
-        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="bi bi-check-circle"></i> <span th:text="${successMessage}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-
-        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="bi bi-exclamation-triangle"></i> <span th:text="${errorMessage}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-
-        <!-- Research Search Form -->
-        <div class="row mb-5">
-            <div class="col-md-8 mx-auto">
-                <div class="card shadow">
-                    <div class="card-body p-4">
-                        <h4 class="card-title mb-4">Start Your Research</h4>
-                        <form th:action="@{/research/search}" method="post">
-                            <div class="mb-3">
-                                <label for="topicName" class="form-label">Research Topic</label>
-                                <input type="text" 
-                                       class="form-control form-control-lg" 
-                                       id="topicName" 
-                                       name="topicName" 
-                                       placeholder="e.g., Artificial Intelligence, Climate Change, Quantum Computing"
-                                       required>
-                                <div class="form-text">Enter a topic to research. We'll gather information from multiple sources.</div>
-                            </div>
-                            <button type="submit" class="btn btn-primary btn-lg w-100">
-                                <i class="bi bi-search"></i> Start Research
-                            </button>
-                        </form>
+            <div class="search-hero">
+                <h1>Search scholarly papers</h1>
+                <p>Find papers, see who cites them and copy a ready-made citation.</p>
+                <form th:action="@{/research/results}" method="get" data-busy>
+                    <div class="searchbar pill">
+                        <input type="text" id="topicName" name="q" aria-label="Topic" placeholder="Title, author or topic" required autofocus>
+                        <button type="submit" class="btn primary">Search</button>
                     </div>
+                    <div class="busy-note">Searching papers…</div>
+                </form>
+                <div class="chips" data-recent="Research" hidden></div>
+            </div>
+
+            <section class="section">
+                <div class="section-head"><h2>Explore a subject</h2></div>
+                <div class="categories">
+                    <form th:each="c : ${ { {'AI', 'artificial intelligence', 'M7 7h10v10H7z M10 3v4 M14 3v4 M10 17v4 M14 17v4 M3 10h4 M3 14h4 M17 10h4 M17 14h4'},
+                            {'Medicine', 'clinical medicine', 'M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z'},
+                            {'Climate', 'climate change', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18'},
+                            {'Physics', 'quantum physics', 'M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z M4 4c4-2 18 12 16 16S2 8 4 4z M20 4c2 4-12 18-16 16S16 2 20 4z'},
+                            {'Economics', 'economics', 'M4 20V4 M4 20h16 M7 15l4-4 3 3 5-6'},
+                            {'Education', 'education technology', 'M2 9l10-5 10 5-10 5z M6 11v5c3 3 9 3 12 0v-5'} } }"
+                          th:action="@{/research/results}" method="get" data-busy>
+                        <input type="hidden" name="q" th:value="${c[1]}">
+                        <button type="submit">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path th:attr="d=${c[2]}"/></svg>
+                            <span th:text="${c[0]}">Subject</span>
+                        </button>
+                    </form>
                 </div>
+            </section>
+
+            <div class="shortcuts">
+                <article><strong>Filter by year</strong><span>Narrow to recent work, or sort newest first.</span></article>
+                <article><strong>Cite</strong><span>Copy a reference in APA, MLA or BibTeX.</span></article>
+                <article><strong>Save and export</strong><span>Keep papers, or download them as a PDF.</span></article>
             </div>
         </div>
-
-        <!-- Recent Searches -->
-        <div class="row" th:if="${recentSearches != null and !recentSearches.isEmpty()}">
-            <div class="col-md-10 mx-auto">
-                <h5 class="mb-3">Recent Research Searches</h5>
-                <div class="list-group">
-                    <a th:each="search : ${recentSearches}" 
-                       th:href="@{/research/results(searchId=${search.id})}"
-                       class="list-group-item list-group-item-action">
-                        <div class="d-flex w-100 justify-content-between">
-                            <h6 class="mb-1">
-                                <i class="bi bi-clock-history text-muted"></i>
-                                <span th:text="${search.queryText}">Topic</span>
-                            </h6>
-                            <small th:text="${#temporals.format(search.searchedAt, 'MMM dd, yyyy HH:mm')}">Date</small>
-                        </div>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    </main>
+</div>
 </body>
 </html>

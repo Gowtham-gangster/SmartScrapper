@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="panel">
+    <article class="topic" th:if="${topic != null}">
+        <img th:if="${topic.image != ''}" th:src="${topic.image}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">
+        <div class="topic-body">
+            <h2 th:text="${topic.title}">Topic</h2>
+            <p class="muted small" th:if="${topic.description != ''}" th:text="${topic.description}">Description</p>
+            <p th:text="${topic.summary}">Summary</p>
+            <a class="small" th:href="${topic.url}" target="_blank" rel="noopener noreferrer">Read more on Wikipedia ↗</a>
+        </div>
+    </article>
+    <section class="related" th:if="${!#lists.isEmpty(related)}">
+        <h3>Related searches</h3>
+        <a th:each="text : ${related}" th:href="@{/search(q=${text})}" th:text="${text}">related</a>
+    </section>
+</div>
+</body>
+</html>

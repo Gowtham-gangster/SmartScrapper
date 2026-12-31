@@ -5,9 +5,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpStatus;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @ControllerAdvice
 @Order(Ordered.LOWEST_PRECEDENCE)
@@ -31,20 +36,20 @@ public class GlobalExceptionHandler {
         return "error";
     }
 
-    @ExceptionHandler(ResourceNotFoundException.class)
-    public String handleResourceNotFound(ResourceNotFoundException ex, HttpServletRequest request, Model model) {
-        logger.warn("MVC resource not found on {}: {}", request.getRequestURI(), ex.getMessage());
+    /** A mistyped or outdated address. */
+    @ExceptionHandler(NoResourceFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public String handleMissingPage(HttpServletRequest request, Model model) {
+        logger.warn("No page at {}", request.getRequestURI());
         model.addAttribute("errorCode", "404");
-        model.addAttribute("errorMessage", ex.getMessage());
+        model.addAttribute("errorMessage", "There is no page at this address.");
         return "error";
     }
 
-    @ExceptionHandler(ValidationException.class)
-    public String handleValidation(ValidationException ex, HttpServletRequest request, Model model) {
-        logger.warn("MVC validation error on {}: {}", request.getRequestURI(), ex.getMessage());
-        model.addAttribute("errorCode", "400");
-        model.addAttribute("errorMessage", ex.getMessage());
-        return "error";
+    /** Keeps the intended status, such as 404 for a result that is no longer there. */
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<String> handleStatus(ResponseStatusException ex) {
+        return ResponseEntity.status(ex.getStatusCode()).body(ex.getReason());
     }
 
     @ExceptionHandler(Exception.class)

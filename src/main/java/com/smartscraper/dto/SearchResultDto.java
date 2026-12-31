@@ -6,6 +6,35 @@ public class SearchResultDto {
     private String url;
     private String displayUrl;
 
+    private String source;
+    private boolean keepSnippet;
+
+    /** True when the snippet is better than page text (a paper's abstract). */
+    public boolean isKeepSnippet() {
+        return keepSnippet;
+    }
+
+    public void setKeepSnippet(boolean keepSnippet) {
+        this.keepSnippet = keepSnippet;
+    }
+    private String imageUrl;
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    public String getSource() {
+        return source;
+    }
+
+    public void setSource(String source) {
+        this.source = source;
+    }
+
     public String getTitle() {
         return title;
     }

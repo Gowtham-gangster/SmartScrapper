@@ -10,4 +10,3 @@ class SmartScraperApplicationTests {
     void contextLoads() {
     }
 }
-

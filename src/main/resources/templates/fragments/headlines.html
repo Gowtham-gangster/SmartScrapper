@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="list" class="headline-grid">
+    <p class="muted small" th:if="${headlines.isEmpty()}">Headlines are unavailable right now.</p>
+    <a class="headline" th:each="h : ${headlines}" th:href="${h.link}" target="_blank" rel="noopener noreferrer">
+        <img th:if="${h.imageUrl != null}" th:src="${h.imageUrl}" alt="" onerror="this.remove()">
+        <span class="small muted" th:text="${h.source}">BBC</span>
+        <strong th:text="${h.title}">Headline</strong>
+    </a>
+</div>
+</body>
+</html>

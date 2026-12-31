@@ -1,147 +1,72 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Search Results - SmartScraper</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <style>
-        .result-card {
-            transition: transform 0.2s, box-shadow 0.2s;
-            border-left: 4px solid #ffc107;
-        }
-        .result-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
-        }
-        .result-title {
-            color: #1a0dab;
-            font-size: 1.25rem;
-            text-decoration: none;
-        }
-        .result-title:hover {
-            text-decoration: underline;
-        }
-        .result-url {
-            color: #006621;
-            font-size: 0.9rem;
-        }
-        .result-snippet {
-            color: #545454;
-            line-height: 1.6;
-        }
-    </style>
-</head>
+<head th:replace="~{fragments/layout :: head('Web results')}"></head>
 <body>
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-warning">
-        <div class="container-fluid">
-            <a class="navbar-brand text-dark" href="/dashboard">
-                <strong>SmartScraper</strong>
-            </a>
-            <div class="d-flex align-items-center">
-                <span class="text-dark me-3">
-                    <i class="bi bi-person-circle"></i> <span th:text="${username}">User</span>
-                </span>
-                <a href="/search" class="btn btn-outline-dark btn-sm me-2">
-                    <i class="bi bi-arrow-left"></i> New Search
-                </a>
-                <a href="/dashboard" class="btn btn-outline-dark btn-sm">
-                    <i class="bi bi-house"></i> Dashboard
-                </a>
-            </div>
-        </div>
-    </nav>
-
-    <div class="container mt-4">
-        <!-- Results Header -->
-        <div class="row mb-4">
-            <div class="col-md-12">
-                <h2><i class="bi bi-search text-warning"></i> Search Results</h2>
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <h5 class="text-muted mb-1">Query: <span class="text-dark" th:text="${query}">Query</span></h5>
-                        <small class="text-muted">
-                            Searched on: <span th:text="${#temporals.format(searchHistory.searchedAt, 'MMM dd, yyyy HH:mm')}">Date</span>
-                        </small>
+<div class="shell">
+    <nav th:replace="~{fragments/layout :: nav('search')}"></nav>
+    <main class="page">
+        <div class="column serp">
+            <div class="serp-main">
+            <div class="serp-top">
+                <form th:action="@{/search}" method="get" data-busy th:attr="data-suggest=@{/search/suggest}">
+                    <div class="searchbar pill">
+                        <input type="text" name="q" aria-label="Search the web" autocomplete="off" th:value="${query}" required>
+                        <button type="submit" class="btn primary">Search</button>
                     </div>
-                    <div>
-                        <span class="badge bg-warning text-dark fs-6">
-                            <i class="bi bi-list-ul"></i> <span th:text="${resultCount}">0</span> Results
-                        </span>
+                    <div class="busy-note">Searching…</div>
+                </form>
+                <form id="exportForm" data-export="server" th:if="${total > 0}" th:action="@{/export/web(q=${query})}" method="post">
+                    <button type="submit" class="btn lg" th:title="${'Download all ' + total + ' results as an A4 PDF'}">Export PDF</button>
+                </form>
+            </div>
+
+            <div class="scopes">
+                <a class="active" th:href="@{/search(q=${query})}">All</a>
+                <a th:href="@{/news/results(q=${query})}">News</a>
+                <a th:href="@{/research/results(q=${query})}">Scholar</a>
+            </div>
+
+            <p class="stats-line" th:text="${total + ' results (' + seconds + ' seconds)'}">10 results</p>
+            <div class="notice" th:if="${limited and total > 0}">
+                <span>DuckDuckGo is limiting requests right now, so these come from the other sources. Try again in a while.</span>
+            </div>
+            <div class="tabs" th:if="${sources.size() > 1}" aria-label="Filter by source">
+                <a th:classappend="${source == null} ? 'active'" th:href="@{/search(q=${query})}">All sources</a>
+                <a th:each="s : ${sources}" th:classappend="${source == s.key} ? 'active'" th:href="@{/search(q=${query}, source=${s.key})}" th:text="${s.key + ' ' + s.value}">Source</a>
+            </div>
+            <p class="small muted" th:if="${!#lists.isEmpty(silent)}">
+                No answer this time from <span th:text="${#strings.listJoin(silent, ', ')}">a source</span>.
+                Reload in a couple of minutes to try again.
+            </p>
+            <p class="empty" th:if="${total == 0}">Nothing found. Try different words, or try again in a while.</p>
+
+            <ol class="hits" id="hits" th:attr="data-query=${query}, data-preview=@{/search/preview}, data-record='Web', data-results='yes'">
+                <li class="result" th:each="hit : ${hits}" th:attr="data-index=${hit.index}, data-url=${hit.url}">
+                    <div class="result-main">
+                        <h3><a th:href="${hit.url}" target="_blank" rel="noopener noreferrer" th:text="${hit.title}">Title</a></h3>
+                        <div class="result-text"><p th:utext="${hit.snippet}">Snippet</p></div>
                     </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- No Results Message -->
-        <div th:if="${searchResults == null or searchResults.isEmpty()}" class="alert alert-info">
-            <i class="bi bi-info-circle"></i> No results found for your query. Try different keywords.
-        </div>
-
-        <!-- Search Results -->
-        <div class="row" th:if="${searchResults != null and !searchResults.isEmpty()}">
-            <div class="col-md-12">
-                <div th:each="result : ${searchResults}" class="card result-card mb-3 shadow-sm">
-                    <div class="card-body">
-                        <!-- Title -->
-                        <h5 class="mb-2">
-                            <a th:href="${result.url}" 
-                               target="_blank" 
-                               rel="noopener noreferrer"
-                               class="result-title"
-                               th:text="${result.title}">
-                                Result Title
-                            </a>
-                        </h5>
-
-                        <!-- Display URL -->
-                        <div class="result-url mb-2" th:if="${result.displayUrl != null and !result.displayUrl.isEmpty()}">
-                            <i class="bi bi-link-45deg"></i>
-                            <span th:text="${result.displayUrl}">example.com</span>
-                        </div>
-
-                        <!-- Snippet -->
-                        <p class="result-snippet mb-2" th:text="${result.snippet}">
-                            This is a snippet of the search result showing a preview of the content...
-                        </p>
-
-                        <!-- Visit Link -->
-                        <div>
-                            <a th:href="${result.url}" 
-                               target="_blank" 
-                               rel="noopener noreferrer"
-                               class="btn btn-outline-warning btn-sm text-dark">
-                                <i class="bi bi-box-arrow-up-right"></i> Visit Page
-                            </a>
-                        </div>
+                    <a class="result-image" th:href="${hit.url}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true" hidden></a>
+                    <div class="result-foot">
+                        <button type="button" class="btn sm save" >☆ Save</button>
+                        <span class="tag" th:text="${hit.source}">Source</span>
+                        <a th:href="${hit.url}" target="_blank" rel="noopener noreferrer" th:text="${hit.site + hit.path + ' ↗'}">site</a>
                     </div>
-                </div>
-            </div>
-        </div>
+                </li>
+            </ol>
 
-        <!-- Info Box -->
-        <div class="row mb-4" th:if="${searchResults != null and !searchResults.isEmpty()}">
-            <div class="col-md-12">
-                <div class="alert alert-info">
-                    <i class="bi bi-info-circle"></i>
-                    <strong>Note:</strong> Results are extracted from web search with minimal filtering. 
-                    Click "Visit Page" to view the full content on the source website.
-                </div>
+            <nav class="pages" th:if="${pages > 1}" aria-label="Result pages">
+                <a th:classappend="${page == 1} ? 'disabled'" th:href="@{/search(q=${query}, page=${page - 1}, source=${source})}">Previous</a>
+                <a th:each="p : ${#numbers.sequence(1, pages)}" th:classappend="${p == page} ? 'active'" th:href="@{/search(q=${query}, page=${p}, source=${source})}" th:text="${p}">1</a>
+                <a th:classappend="${page == pages} ? 'disabled'" th:href="@{/search(q=${query}, page=${page + 1}, source=${source})}">Next</a>
+            </nav>
             </div>
+            <aside class="serp-aside" id="aside" th:attr="data-src=@{/search/aside(q=${query})}" aria-label="About this search">
+                <div class="skeleton" aria-hidden="true"><div></div><div></div></div>
+            </aside>
         </div>
-
-        <!-- Back to Search Button -->
-        <div class="row mt-4 mb-5">
-            <div class="col-md-12 text-center">
-                <a href="/search" class="btn btn-warning text-dark">
-                    <i class="bi bi-search"></i> <strong>Start New Search</strong>
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    </main>
+</div>
+<script th:src="@{/js/results.js}"></script>
 </body>
 </html>

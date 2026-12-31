@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<details th:fragment="panel" class="listings" th:if="${!#lists.isEmpty(listings)}" open>
+    <summary th:text="${'Price comparison pages (' + listings.size() + ')'}">Pages found on other sites</summary>
+    <ul>
+        <li th:each="item : ${listings}">
+            <a th:href="${item.url}" target="_blank" rel="noopener noreferrer" th:text="${item.title}">Title</a>
+            <span class="muted small" th:text="${item.displayUrl.split('/')[0]}">site</span>
+            <div class="small muted" th:text="${item.snippet}">Snippet</div>
+        </li>
+    </ul>
+</details>
+</body>
+</html>

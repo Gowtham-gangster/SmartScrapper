@@ -1,63 +1,30 @@
 package com.smartscraper.entity;
 
-import jakarta.persistence.*;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-@Entity
-@Table(
-        name = "products",
-        indexes = {
-                @Index(name = "idx_products_search_history_id", columnList = "search_history_id"),
-                @Index(name = "idx_products_price", columnList = "price")
-        }
-)
+/** One product result, as shown on a page. */
 public class Product {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    @Column(name = "search_history_id", nullable = false)
-    private Long searchHistoryId;
-
-    @Column(name = "name", nullable = false, length = 500)
     private String name;
-
-    @Column(name = "price", precision = 10, scale = 2)
     private BigDecimal price;
-
-    @Column(name = "currency", length = 3)
     private String currency;
-
-    @Column(name = "source", nullable = false, length = 255)
     private String source;
-
-    @Column(name = "url", nullable = false, length = 2048)
     private String url;
-
-    @Column(name = "image_url", length = 2048)
     private String imageUrl;
-
-    @Column(name = "rating", length = 50)
     private String rating;
-
-    @Column(name = "reviews", length = 50)
     private String reviews;
-
-    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "search_history_id", insertable = false, updatable = false)
-    private SearchHistory searchHistory;
+    private String brand;
+    private BigDecimal originalPrice;
+    private String description;
 
     public Product() {
     }
 
-    public Product(Long searchHistoryId, String name, BigDecimal price, String currency, String source, String url, String imageUrl) {
-        this.searchHistoryId = searchHistoryId;
+    public Product(Long id, String name, BigDecimal price, String currency, String source, String url, String imageUrl) {
+        this.id = id;
         this.name = name;
         this.price = price;
         this.currency = currency;
@@ -66,27 +33,12 @@ public class Product {
         this.imageUrl = imageUrl;
     }
 
-    @PrePersist
-    protected void onCreate() {
-        if (createdAt == null) {
-            createdAt = LocalDateTime.now();
-        }
-    }
-
     public Long getId() {
         return id;
     }
 
     public void setId(Long id) {
         this.id = id;
-    }
-
-    public Long getSearchHistoryId() {
-        return searchHistoryId;
-    }
-
-    public void setSearchHistoryId(Long searchHistoryId) {
-        this.searchHistoryId = searchHistoryId;
     }
 
     public String getName() {
@@ -161,12 +113,36 @@ public class Product {
         this.createdAt = createdAt;
     }
 
-    public String getFormattedPrice() {
-        if (price == null) {
-            return "N/A";
+    public String getBrand() {
+        return brand;
+    }
+
+    public void setBrand(String brand) {
+        this.brand = brand;
+    }
+
+    public BigDecimal getOriginalPrice() {
+        return originalPrice;
+    }
+
+    public void setOriginalPrice(BigDecimal originalPrice) {
+        this.originalPrice = originalPrice;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    /** Whole-percent saving against the original price, 0 when there is none. */
+    public int getDiscount() {
+        if (price == null || originalPrice == null || originalPrice.compareTo(price) <= 0) {
+            return 0;
         }
-        String c = currency != null ? currency : "";
-        return c + " " + price.toString();
+        return originalPrice.subtract(price).multiply(BigDecimal.valueOf(100))
+                .divide(originalPrice, 0, java.math.RoundingMode.HALF_UP).intValue();
     }
 }
-

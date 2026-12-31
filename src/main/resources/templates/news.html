@@ -1,167 +1,74 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>News Search - SmartScraper</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <style>
-        .hero-section {
-            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
-            color: white;
-            padding: 3rem 0;
-            margin-bottom: 2rem;
-        }
-        .search-card {
-            max-width: 700px;
-            margin: 0 auto;
-        }
-        .feed-badge {
-            font-size: 0.85rem;
-            margin: 0.2rem;
-        }
-    </style>
-</head>
+<head th:replace="~{fragments/layout :: head('News')}"></head>
 <body>
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-danger">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="/dashboard">SmartScraper</a>
-            <div class="d-flex align-items-center">
-                <span class="text-white me-3">
-                    <i class="bi bi-person-circle"></i> <span th:text="${username}">User</span>
-                </span>
-                <a href="/dashboard" class="btn btn-outline-light btn-sm">
-                    <i class="bi bi-house"></i> Dashboard
-                </a>
-            </div>
-        </div>
-    </nav>
+<div class="shell">
+    <nav th:replace="~{fragments/layout :: nav('news')}"></nav>
+    <main class="page">
+        <div class="column wide">
+            <div th:replace="~{fragments/layout :: messages}"></div>
 
-    <!-- Hero Section -->
-    <div class="hero-section">
-        <div class="container text-center">
-            <h1 class="display-4 mb-3">
-                <i class="bi bi-newspaper"></i> Real-Time News Search
-            </h1>
-            <p class="lead">Search across multiple news sources using RSS feeds</p>
-        </div>
-    </div>
-
-    <div class="container">
-        <!-- Error Message -->
-        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="bi bi-exclamation-triangle"></i> <span th:text="${errorMessage}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-
-        <!-- Search Card -->
-        <div class="card search-card shadow-lg mb-4">
-            <div class="card-body p-4">
-                <h4 class="card-title mb-4">
-                    <i class="bi bi-search text-danger"></i> Search News
-                </h4>
-
-                <form th:action="@{/news/search}" method="post">
-                    <div class="mb-3">
-                        <label for="query" class="form-label">Enter your search query</label>
-                        <input type="text" 
-                               class="form-control form-control-lg" 
-                               id="query" 
-                               name="query" 
-                               placeholder="e.g., artificial intelligence, climate change, technology..."
-                               required
-                               autofocus>
-                        <div class="form-text">
-                            Search for news articles across multiple sources
-                        </div>
+            <div class="search-hero">
+                <h1>What's happening?</h1>
+                <p>Headlines gathered from several news sources.</p>
+                <form th:action="@{/news/results}" method="get" data-busy>
+                    <div class="searchbar pill">
+                        <input type="text" id="query" name="q" aria-label="Topic" placeholder="e.g. climate change" required autofocus>
+                        <button type="submit" class="btn primary">Search news</button>
                     </div>
-
-                    <div class="d-grid">
-                        <button type="submit" class="btn btn-danger btn-lg">
-                            <i class="bi bi-search"></i> Search News
-                        </button>
-                    </div>
+                    <div class="busy-note">Checking news sites…</div>
                 </form>
+                <div class="chips" data-recent="News" hidden></div>
             </div>
-        </div>
 
-        <!-- Available Sources -->
-        <div class="row mb-5">
-            <div class="col-md-12">
-                <div class="card">
-                    <div class="card-body">
-                        <h5 class="card-title mb-3">
-                            <i class="bi bi-rss text-danger"></i> Available News Sources
-                        </h5>
-                        <p class="text-muted mb-3">
-                            We fetch news from the following RSS feeds:
-                        </p>
-                        <div>
-                            <span th:each="feed : ${availableFeeds}" 
-                                  class="badge bg-danger feed-badge"
-                                  th:text="${feed.key}">
-                                Source
-                            </span>
-                        </div>
-                    </div>
+            <section class="section">
+                <div class="section-head"><h2>Browse a topic</h2></div>
+                <div class="categories">
+                    <form th:each="c : ${ { {'India', 'India', 'M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z M12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4z'},
+                            {'World', 'world', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18'},
+                            {'Technology', 'technology', 'M7 7h10v10H7z M10 3v4 M14 3v4 M10 17v4 M14 17v4 M3 10h4 M3 14h4 M17 10h4 M17 14h4'},
+                            {'Business', 'business', 'M3 8h18v12H3z M9 8V5h6v3 M3 13h18'},
+                            {'Sports', 'sports', 'M7 4h10v5a5 5 0 0 1-10 0z M7 6H4a3 4 0 0 0 4 5 M17 6h3a3 4 0 0 1-4 5 M12 14v4 M8 20h8'},
+                            {'Movies', 'movie', 'M3 8h18v12H3z M3 8l3-4h4L7 8 M10 8l3-4h4l-3 4'} } }"
+                          th:action="@{/news/results}" method="get" data-busy>
+                        <input type="hidden" name="q" th:value="${c[1]}">
+                        <button type="submit">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path th:attr="d=${c[2]}"/></svg>
+                            <span th:text="${c[0]}">Topic</span>
+                        </button>
+                    </form>
                 </div>
-            </div>
-        </div>
+            </section>
 
-        <!-- How It Works -->
-        <div class="row mb-5">
-            <div class="col-md-12">
-                <h4 class="mb-4">How It Works</h4>
-                <div class="row">
-                    <div class="col-md-4 mb-3">
-                        <div class="card h-100">
-                            <div class="card-body text-center">
-                                <i class="bi bi-search fs-1 text-danger mb-3"></i>
-                                <h5>1. Enter Query</h5>
-                                <p class="text-muted">
-                                    Type keywords related to the news you want to find
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4 mb-3">
-                        <div class="card h-100">
-                            <div class="card-body text-center">
-                                <i class="bi bi-rss fs-1 text-danger mb-3"></i>
-                                <h5>2. Fetch from RSS</h5>
-                                <p class="text-muted">
-                                    We search across multiple RSS feeds from trusted sources
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4 mb-3">
-                        <div class="card h-100">
-                            <div class="card-body text-center">
-                                <i class="bi bi-newspaper fs-1 text-danger mb-3"></i>
-                                <h5>3. View Results</h5>
-                                <p class="text-muted">
-                                    Get headlines, summaries, and links to full articles
-                                </p>
-                            </div>
-                        </div>
-                    </div>
+            <section class="section">
+                <div class="section-head"><h2>Top headlines</h2><span class="small muted">BBC</span></div>
+                <div id="headlines" th:attr="data-src=@{/search/headlines}">
+                    <div class="skeleton" aria-hidden="true"><div></div><div></div></div>
                 </div>
-            </div>
-        </div>
+            </section>
 
-        <!-- Back Button -->
-        <div class="row mb-5">
-            <div class="col-md-12 text-center">
-                <a href="/dashboard" class="btn btn-secondary">
-                    <i class="bi bi-arrow-left"></i> Back to Dashboard
-                </a>
-            </div>
+            <p class="small muted section">Searches use RSS feeds from Bing News, BBC, The Hindu, Times of India, NDTV and TechCrunch.</p>
         </div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    </main>
+</div>
+<script>
+    (function () {
+        var box = document.getElementById('headlines');
+        function load(retry) {
+            fetch(box.dataset.src)
+                .then(function (response) {
+                    if (!response.ok || response.redirected) throw new Error('failed');
+                    return response.text();
+                })
+                .then(function (html) {
+                    box.innerHTML = html;
+                    // The first request after a start can time out; try once more.
+                    if (retry && !box.querySelector('.headline')) setTimeout(function () { load(false); }, 4000);
+                })
+                .catch(function () { box.textContent = 'Headlines are unavailable right now.'; });
+        }
+        load(true);
+    })();
+</script>
 </body>
 </html>

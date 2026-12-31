@@ -1,89 +1,25 @@
 package com.smartscraper.entity;
 
-import jakarta.persistence.*;
-
 import java.time.LocalDateTime;
 
-@Entity
-@Table(
-        name = "news",
-        uniqueConstraints = {
-                @UniqueConstraint(columnNames = {"search_history_id", "link"})
-        },
-        indexes = {
-                @Index(name = "idx_news_search_history_id", columnList = "search_history_id"),
-                @Index(name = "idx_news_published_date", columnList = "published_date")
-        }
-)
+/** One news result, as shown on a page. */
 public class News {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    @Column(name = "search_history_id", nullable = false)
-    private Long searchHistoryId;
-
-    @Column(name = "title", nullable = false, length = 500)
     private String title;
-
-    @Lob
-    @Column(name = "summary", columnDefinition = "TEXT", nullable = false)
     private String summary;
-
-    @Column(name = "link", nullable = false, length = 2048)
     private String link;
-
-    @Column(name = "source", nullable = false, length = 255)
     private String source;
-
-    @Column(name = "published_date")
     private LocalDateTime publishedDate;
-
-    @Lob
-    @Column(name = "first_paragraph", columnDefinition = "TEXT")
     private String firstParagraph;
-
-    @Column(name = "language", length = 50)
     private String language;
-
-    @Column(name = "country", length = 100)
     private String country;
-
-    @Column(name = "category", length = 100)
     private String category;
-
-    @Column(name = "relevance_score")
     private Integer relevanceScore;
-
-    @Column(name = "image_url", length = 2048)
     private String imageUrl;
-
-    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    // Relations (optional; used for joins/ownership queries)
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "search_history_id", insertable = false, updatable = false)
-    private SearchHistory searchHistory;
-
     public News() {
-    }
-
-    public News(Long searchHistoryId, String title, String summary, String link, String source, LocalDateTime publishedDate) {
-        this.searchHistoryId = searchHistoryId;
-        this.title = title;
-        this.summary = summary;
-        this.link = link;
-        this.source = source;
-        this.publishedDate = publishedDate;
-    }
-
-    @PrePersist
-    protected void onCreate() {
-        if (createdAt == null) {
-            createdAt = LocalDateTime.now();
-        }
     }
 
     public Long getId() {
@@ -92,14 +28,6 @@ public class News {
 
     public void setId(Long id) {
         this.id = id;
-    }
-
-    public Long getSearchHistoryId() {
-        return searchHistoryId;
-    }
-
-    public void setSearchHistoryId(Long searchHistoryId) {
-        this.searchHistoryId = searchHistoryId;
     }
 
     public String getTitle() {
@@ -140,22 +68,6 @@ public class News {
 
     public void setPublishedDate(LocalDateTime publishedDate) {
         this.publishedDate = publishedDate;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public SearchHistory getSearchHistory() {
-        return searchHistory;
-    }
-
-    public void setSearchHistory(SearchHistory searchHistory) {
-        this.searchHistory = searchHistory;
     }
 
     public String getFirstParagraph() {
@@ -205,5 +117,12 @@ public class News {
     public void setImageUrl(String imageUrl) {
         this.imageUrl = imageUrl;
     }
-}
 
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+}

@@ -49,3 +49,11 @@ logs/
 ### OS ###
 .DS_Store
 Thumbs.db
+
+### Local database ###
+data/
+
+### Exported files ###
+exports/
+
+_backup/

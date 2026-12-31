@@ -1,0 +1,7 @@
+_backup/
+data/
+exports/
+logs/
+target/
+node-puppeteer-service/
+.env
